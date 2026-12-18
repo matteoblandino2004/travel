@@ -44,10 +44,10 @@ To redraw the icon with a new look, replace `assets/images/icon.png` (1024×1024
 The **Travel** Supabase project (`weqrcblytxvmddyrjqrq`) is already set up: tables, row-level security, private photo storage and the three edge functions are deployed. What's left is in the dashboard:
 
 1. **Edge Functions → Secrets:** add `ANTHROPIC_API_KEY` (from [console.anthropic.com](https://console.anthropic.com)). Without it, "Picked for you" shows the built-in picks instead of AI suggestions.
-2. **Authentication:**
-   - **Sign In / Providers → Email:** turn off **Confirm email** so new users are signed in right away. Set the minimum password length to 8.
-   - **Emails → SMTP Settings:** add your own SMTP provider (Resend, Postmark, SES…). Supabase's built-in sender only delivers to your own team's addresses, so without this, password-reset codes won't reach users.
-   - **Emails → Templates → Reset Password:** paste the contents of `supabase/templates/recovery.html`. The app resets passwords with the 6-digit code in that email (`{{ .Token }}`).
+2. **Password-reset email.** "Confirm email" is already off and the minimum password length is 8. What's left:
+   - **Authentication → Emails → SMTP Settings:** turn on custom SMTP with your email provider's details (Resend with your own domain, or a dedicated Gmail address with an app password). Supabase's built-in sender only delivers 2 emails an hour, to your own team, so without this reset codes won't reach users.
+   - **Then Emails → Templates → Reset Password:** paste the contents of `supabase/templates/recovery.html`. Free projects can only edit templates once custom SMTP is on. The app resets passwords with the code in that email (`{{ .Token }}`, 8 digits on this project).
+   - **Authentication → Rate Limits:** custom SMTP starts at 30 emails an hour. Raise it if you expect more.
 
 To change the backend later from your computer:
 
