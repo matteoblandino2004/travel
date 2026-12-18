@@ -41,21 +41,22 @@ To redraw the icon with a new look, replace `assets/images/icon.png` (1024×1024
 
 ### 2. Backend (Supabase)
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Link the project and deploy the database and functions:
+The **Travel** Supabase project (`weqrcblytxvmddyrjqrq`) is already set up: tables, row-level security, private photo storage and the three edge functions are deployed. What's left is in the dashboard:
 
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref YOUR_PROJECT_REF
-   npx supabase db push                                   # tables, row-level security, photo storage
-   npx supabase functions deploy recommend flight-lookup delete-account
-   npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...  # from console.anthropic.com
-   ```
-
-3. In the dashboard, go to **Authentication**:
+1. **Edge Functions → Secrets:** add `ANTHROPIC_API_KEY` (from [console.anthropic.com](https://console.anthropic.com)). Without it, "Picked for you" shows the built-in picks instead of AI suggestions.
+2. **Authentication:**
    - **Sign In / Providers → Email:** turn off **Confirm email** so new users are signed in right away. Set the minimum password length to 8.
    - **Emails → SMTP Settings:** add your own SMTP provider (Resend, Postmark, SES…). Supabase's built-in sender only delivers to your own team's addresses, so without this, password-reset codes won't reach users.
    - **Emails → Templates → Reset Password:** paste the contents of `supabase/templates/recovery.html`. The app resets passwords with the 6-digit code in that email (`{{ .Token }}`).
+
+To change the backend later from your computer:
+
+```bash
+npx supabase login
+npx supabase link --project-ref weqrcblytxvmddyrjqrq   # asks for the database password
+npx supabase db push                                   # applies new files in supabase/migrations
+npx supabase functions deploy recommend flight-lookup delete-account
+```
 
 Optional secrets:
 
@@ -66,22 +67,18 @@ Optional secrets:
 
 ### 3. Point the app at the backend
 
-Find the values under **Project Settings → API** in Supabase.
+The Travel project's URL and publishable key are already in `eas.json` (for cloud builds) and `.env.example`. To run the app against the real backend on your computer instead of demo mode, run `cp .env.example .env.local`.
 
-For local development, copy `.env.example` to `.env.local` and fill it in.
-
-Cloud builds don't read `.env.local`, so also save the values in EAS (once per variable, and repeat with `--environment preview` if you use preview builds):
+The privacy policy and terms URLs from step 4 still need saving in EAS. Run these once (repeat with `--environment preview` if you use preview builds):
 
 ```bash
 npx eas-cli@latest login
 npx eas-cli@latest init                       # creates the EAS project and adds its ID to app.json
-npx eas-cli@latest env:create --environment production --visibility plaintext --name EXPO_PUBLIC_SUPABASE_URL --value https://xyz.supabase.co
-npx eas-cli@latest env:create --environment production --visibility plaintext --name EXPO_PUBLIC_SUPABASE_KEY --value sb_publishable_...
 npx eas-cli@latest env:create --environment production --visibility plaintext --name EXPO_PUBLIC_PRIVACY_URL --value https://.../privacy
 npx eas-cli@latest env:create --environment production --visibility plaintext --name EXPO_PUBLIC_TERMS_URL --value https://.../terms
 ```
 
-The publishable key is meant to ship inside the app. Row-level security protects the data. **Never** put the service role key or the Anthropic key in the app or in `EXPO_PUBLIC_*` variables.
+The publishable key is meant to ship inside the app. Row-level security protects the data. **Never** put the service role key, the database password or the Anthropic key in the app, in `EXPO_PUBLIC_*` variables, or in this repository.
 
 ### 4. Privacy policy and terms
 
@@ -89,10 +86,10 @@ Fill in the `[BRACKETS]` in `docs/privacy.md` and `docs/terms.md`, then publish 
 
 ### 5. App Review demo account
 
-App Review needs an account that already has content and a friend:
+App Review needs an account that already has content and a friend. Run this on your computer, with the `service_role` key from Supabase → Project Settings → API Keys (keep that key private):
 
 ```bash
-SUPABASE_URL=https://xyz.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
+SUPABASE_URL=https://weqrcblytxvmddyrjqrq.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
   node scripts/seed-reviewer.mjs review@yourdomain.com 'a-strong-password'
 ```
 
