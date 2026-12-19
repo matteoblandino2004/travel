@@ -57,10 +57,12 @@ function RootStack() {
       <Stack.Protected guard={!!repo}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="country/[code]" options={{ title: '' }} />
+        <Stack.Screen name="city/[code]/[name]" options={{ title: '' }} />
         <Stack.Screen name="plan/[id]" options={{ title: '' }} />
         <Stack.Screen name="journey/[id]" options={{ title: '' }} />
         <Stack.Screen name="recs" options={{ title: 'Recommendations' }} />
         <Stack.Screen name="add-visit" options={modal('Countries you’ve been to')} />
+        <Stack.Screen name="add-city" options={modal('Add a city')} />
         <Stack.Screen name="add-experience" options={modal('Rate something')} />
         <Stack.Screen name="add-journey" options={modal('Add a journey')} />
         <Stack.Screen name="add-plan" options={modal('New trip')} />

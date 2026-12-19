@@ -91,7 +91,9 @@ export interface LocalDB {
   plan_items: Tables['plan_items'][];
 }
 
-const LOCAL_KEY = 'wayfarer:local-db:v1';
+// v2: photos carry a city. Older saved demo data is replaced by the new sample data.
+const LOCAL_KEY = 'wayfarer:local-db:v2';
+const OLD_LOCAL_KEYS = ['wayfarer:local-db:v1'];
 
 export class LocalRepo implements Repo {
   mode = 'local' as const;
@@ -102,7 +104,10 @@ export class LocalRepo implements Repo {
     if (this.db) return this.db;
     const raw = await AsyncStorage.getItem(LOCAL_KEY);
     this.db = raw ? (JSON.parse(raw) as LocalDB) : demoSeed();
-    if (!raw) await this.save();
+    if (!raw) {
+      await this.save();
+      await AsyncStorage.multiRemove(OLD_LOCAL_KEYS);
+    }
     return this.db;
   }
 

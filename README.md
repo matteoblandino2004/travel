@@ -4,6 +4,7 @@ A travel diary on a 3D globe, shared with friends. "Wayfarer" is a working name:
 
 - **Globe home:** spin and pinch a globe. Countries you've visited glow orange, planned trips show in teal, and flights and trains are drawn as arcs. Tap a country to open it.
 - **Country page:** photos from you and your friends, plus ranked lists of the things you did and the places you ate, scored 1–10.
+- **Cities:** went to several cities in one country? "Your cities" on the home screen has a page for each city, with that city's photos (yours and friends') and its top-rated spots. Photos added there are tagged with the city, and the country page can filter its photos by city.
 - **Journeys** (Flighty-style): log a flight or train by number and route. You get distance, duration, the arc on the globe, and totals such as kilometers flown and trips around the Earth. Past trips also mark the country as visited.
 - **Plan:** future trips with a to-do list for each destination.
 - **For You:** a 10-question taste quiz. Its answers and your ratings rank destinations, things to do and places to eat. Each plan gets "Friends loved here" picks and AI-written "Picked for you" suggestions.

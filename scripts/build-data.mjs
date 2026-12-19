@@ -85,7 +85,20 @@ const cities = require(path.resolve(citiesDir, 'node_modules/all-the-cities'));
 const keep = cities
   .filter((c) => c.population >= 25000 || c.featureCode === 'PPLC')
   .sort((a, b) => b.population - a.population);
-const cityRows = keep.map((c) => [c.name, c.country, round(c.loc.coordinates[1], 3), round(c.loc.coordinates[0], 3), c.population]);
+// GeoNames writes some Japanese and Korean cities with an administrative suffix ("Nara-shi", "Goyang-si").
+// People call them "Nara" and "Goyang", so drop it. If the shorter name is already taken in that country, skip the
+// suffixed duplicate. Different towns that simply share a name (two Portlands) are all kept.
+const cleanCityName = (name, cc) => (cc === 'JP' ? name.replace(/-shi$/, '') : cc === 'KR' ? name.replace(/-si$/, '') : name);
+const originalNames = new Set(keep.map((c) => `${c.country}|${c.name}`));
+const takenNames = new Set();
+const cityRows = [];
+for (const c of keep) {
+  const name = cleanCityName(c.name, c.country);
+  const key = `${c.country}|${name}`;
+  if (name !== c.name && (takenNames.has(key) || originalNames.has(key))) continue;
+  takenNames.add(key);
+  cityRows.push([name, c.country, round(c.loc.coordinates[1], 3), round(c.loc.coordinates[0], 3), c.population]);
+}
 fs.writeFileSync(out('cities.json'), JSON.stringify(cityRows));
 for (const c of cities) {
   if (c.featureCode === 'PPLC' && meta[c.country] && !meta[c.country].c) {

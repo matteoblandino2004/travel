@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { PhotoGrid } from '@/components/PhotoGrid';
-import { Avatar, Button, C, Card, confirm, Empty, Row, Score, Screen, Segmented, T } from '@/components/ui';
+import { Avatar, Button, C, Card, Chip, confirm, Empty, Row, Score, Screen, Segmented, T } from '@/components/ui';
+import { byTakenDesc, cityNames, inCity } from '@/lib/cities';
 import { country } from '@/lib/countries';
 import { pickAndUploadPhotos } from '@/lib/photos';
 import { useInvalidate, useList, useProfiles, useTableMutations } from '@/lib/queries';
@@ -22,6 +23,7 @@ export default function CountryScreen() {
   const invalidate = useInvalidate();
   const [tab, setTab] = useState<Tab>('photos');
   const [uploading, setUploading] = useState(false);
+  const [cityFilter, setCityFilter] = useState<string | null>(null);
 
   const visits = useList('visits', { country_code: code });
   const photos = useList('photos', { country_code: code });
@@ -37,17 +39,18 @@ export default function CountryScreen() {
     ...friendVisitors,
   ];
   const owners = useProfiles(ownerIds);
-  const sortedPhotos = useMemo(
-    () => [...(photos.data ?? [])].sort((a, b) => (b.taken_at ?? b.created_at).localeCompare(a.taken_at ?? a.created_at)),
-    [photos.data],
-  );
+  const sortedPhotos = useMemo(() => [...(photos.data ?? [])].sort(byTakenDesc), [photos.data]);
+  // Cities to sort photos by: the ones you've been to here, plus any city a photo is tagged with.
+  const cities = cityNames([...myVisits, ...(photos.data ?? [])]);
+  const shownPhotos = cityFilter ? sortedPhotos.filter((p) => inCity(p, code, cityFilter)) : sortedPhotos;
 
   const addPhotos = async () => {
     setUploading(true);
     try {
-      const rows = await pickAndUploadPhotos(repo, code);
+      const rows = await pickAndUploadPhotos(repo, code, cityFilter);
       for (const row of rows) await repo.insert('photos', row);
-      if (rows.length && !myVisits.length) await visitMut.insert.mutateAsync(newVisit(code));
+      const hasVisit = cityFilter ? myVisits.some((v) => inCity(v, code, cityFilter)) : myVisits.length > 0;
+      if (rows.length && !hasVisit) await visitMut.insert.mutateAsync({ ...newVisit(code), city: cityFilter });
       invalidate('photos');
     } catch (e) {
       confirm('Upload failed', (e as Error).message);
@@ -124,10 +127,35 @@ export default function CountryScreen() {
 
         {tab === 'photos' ? (
           <View style={{ gap: 12 }}>
-            <Button title="Add photos" icon="📷" kind="secondary" loading={uploading} onPress={addPhotos} />
-            {sortedPhotos.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+              <Chip label={`All ${sortedPhotos.length ? `(${sortedPhotos.length})` : ''}`} selected={!cityFilter} onPress={() => setCityFilter(null)} />
+              {cities.map((name) => {
+                const n = sortedPhotos.filter((p) => inCity(p, code, name)).length;
+                return (
+                  <Chip key={name} label={n ? `${name} (${n})` : name} selected={cityFilter === name} onPress={() => setCityFilter(name)} />
+                );
+              })}
+              <Chip label="＋ City" color={C.visited} onPress={() => router.push({ pathname: '/add-city', params: { country: code } })} />
+            </ScrollView>
+            <Button
+              title={cityFilter ? `Add photos from ${cityFilter}` : 'Add photos'}
+              icon="📷"
+              kind="secondary"
+              loading={uploading}
+              onPress={addPhotos}
+            />
+            {cityFilter ? (
+              <Pressable
+                onPress={() => router.push({ pathname: '/city/[code]/[name]', params: { code, name: cityFilter } })}
+                hitSlop={8}
+                accessibilityRole="link"
+                style={{ alignSelf: 'flex-start' }}>
+                <Text style={{ color: C.visited, fontWeight: '600' }}>Open the {cityFilter} page ›</Text>
+              </Pressable>
+            ) : null}
+            {shownPhotos.length ? (
               <PhotoGrid
-                photos={sortedPhotos}
+                photos={shownPhotos}
                 owners={owners}
                 onDelete={async (p) => {
                   await photoMut.remove.mutateAsync(p.id);
@@ -135,6 +163,8 @@ export default function CountryScreen() {
                 }}
                 onBlocked={() => qc.invalidateQueries()}
               />
+            ) : cityFilter ? (
+              <Empty emoji="📸" title={`No photos from ${cityFilter} yet`} body={`Photos you add while ${cityFilter} is selected are saved to ${cityFilter}.`} />
             ) : (
               <Empty emoji="📸" title="No photos yet" body="Add your photos. Friends who've been here will see them, and theirs show up here too." />
             )}

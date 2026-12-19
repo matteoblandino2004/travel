@@ -29,11 +29,12 @@ function exp(
   return { id: id('e'), user_id, country_code, city, kind, name, category, rating, price_level, notes: null, date, created_at: ts(date) };
 }
 
-function photo(user_id: string, country_code: string, seed: string, date: string, caption: string | null = null): Photo {
+function photo(user_id: string, country_code: string, city: string, seed: string, date: string, caption: string | null = null): Photo {
   return {
     id: id('p'),
     user_id,
     country_code,
+    city,
     storage_path: `https://picsum.photos/seed/${seed}/900/1200`,
     caption,
     taken_at: ts(date),
@@ -97,6 +98,8 @@ export function demoSeed(): LocalDB {
     visit(DEMO_ME, 'ES', 'Barcelona', y('06-10')),
     visit(DEMO_ME, 'PT', 'Lisbon', y('06-15')),
     visit(DEMO_ME, 'JP', 'Tokyo', y('10-04')),
+    visit(DEMO_ME, 'JP', 'Kyoto', y('10-08')),
+    visit(DEMO_ME, 'JP', 'Osaka', y('10-11')),
     visit(DEMO_ME, 'US', 'New York', '2024-05-01'),
     visit(DEMO_ME, 'MX', 'Mexico City', '2025-03-12'),
     visit(DEMO_ME, 'GB', 'London', '2024-09-02'),
@@ -138,17 +141,19 @@ export function demoSeed(): LocalDB {
   ];
 
   const photos: Photo[] = [
-    photo(DEMO_ME, 'IT', 'rome-colosseum', y('06-04'), 'Colosseum golden hour'),
-    photo(DEMO_ME, 'IT', 'rome-trastevere', y('06-05')),
-    photo(DEMO_ME, 'ES', 'barcelona-sagrada', y('06-11'), 'Sagrada Família'),
-    photo(DEMO_ME, 'PT', 'lisbon-tram', y('06-16'), 'Tram 28'),
-    photo(DEMO_ME, 'JP', 'tokyo-shibuya', y('10-05'), 'Shibuya crossing'),
-    photo(DEMO_ME, 'JP', 'kyoto-inari', y('10-09')),
-    photo(ANA, 'JP', 'kyoto-bamboo', y('04-03'), 'Bamboo forest'),
-    photo(ANA, 'KR', 'seoul-night', y('04-11')),
-    photo(ANA, 'IT', 'florence-duomo', y('08-02'), 'Duomo views'),
-    photo(LEO, 'MA', 'fes-medina', y('02-15')),
-    photo(LEO, 'ES', 'seville-alcazar', y('09-10'), 'Alcázar gardens'),
+    photo(DEMO_ME, 'IT', 'Rome', 'rome-colosseum', y('06-04'), 'Colosseum golden hour'),
+    photo(DEMO_ME, 'IT', 'Rome', 'rome-trastevere', y('06-05')),
+    photo(DEMO_ME, 'ES', 'Barcelona', 'barcelona-sagrada', y('06-11'), 'Sagrada Família'),
+    photo(DEMO_ME, 'PT', 'Lisbon', 'lisbon-tram', y('06-16'), 'Tram 28'),
+    photo(DEMO_ME, 'JP', 'Tokyo', 'tokyo-shibuya', y('10-05'), 'Shibuya crossing'),
+    photo(DEMO_ME, 'JP', 'Tokyo', 'tokyo-tower', y('10-06')),
+    photo(DEMO_ME, 'JP', 'Kyoto', 'kyoto-inari', y('10-09')),
+    photo(DEMO_ME, 'JP', 'Osaka', 'osaka-dotonbori', y('10-11'), 'Dotonbori at night'),
+    photo(ANA, 'JP', 'Kyoto', 'kyoto-bamboo', y('04-03'), 'Bamboo forest'),
+    photo(ANA, 'KR', 'Seoul', 'seoul-night', y('04-11')),
+    photo(ANA, 'IT', 'Florence', 'florence-duomo', y('08-02'), 'Duomo views'),
+    photo(LEO, 'MA', 'Fes', 'fes-medina', y('02-15')),
+    photo(LEO, 'ES', 'Seville', 'seville-alcazar', y('09-10'), 'Alcázar gardens'),
   ];
 
   const journeys: Journey[] = [

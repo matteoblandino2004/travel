@@ -136,6 +136,7 @@ function PhotoViewer({
           {photo.caption ? <T>{photo.caption}</T> : null}
           <T v="small">
             {index! + 1} / {photos.length}
+            {photo.city ? ` · ${photo.city}` : ''}
             {photo.taken_at ? ` · ${new Date(photo.taken_at).toLocaleDateString()}` : ''}
           </T>
           {mine ? (

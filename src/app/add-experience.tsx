@@ -11,20 +11,30 @@ import type { Experience } from '@/lib/types';
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function AddExperienceScreen() {
-  const params = useLocalSearchParams<{ country?: string; kind?: 'activity' | 'food'; id?: string }>();
+  const params = useLocalSearchParams<{ country?: string; city?: string; kind?: 'activity' | 'food'; id?: string }>();
   const all = useList('experiences');
   const existing = params.id ? (all.data ?? []).find((e) => e.id === params.id) : undefined;
   if (params.id && !existing) return <Loading />;
-  return <ExperienceForm key={existing?.id ?? 'new'} existing={existing} initialCountry={params.country} initialKind={params.kind} />;
+  return (
+    <ExperienceForm
+      key={existing?.id ?? 'new'}
+      existing={existing}
+      initialCountry={params.country}
+      initialCity={params.city}
+      initialKind={params.kind}
+    />
+  );
 }
 
 function ExperienceForm({
   existing,
   initialCountry,
+  initialCity,
   initialKind,
 }: {
   existing?: Experience;
   initialCountry?: string;
+  initialCity?: string;
   initialKind?: Experience['kind'];
 }) {
   const { insert, update, remove } = useTableMutations('experiences');
@@ -33,7 +43,7 @@ function ExperienceForm({
   const [countryQuery, setCountryQuery] = useState('');
   const [name, setName] = useState(existing?.name ?? '');
   const [category, setCategory] = useState<string>(existing?.category ?? '');
-  const [city, setCity] = useState(existing?.city ?? '');
+  const [city, setCity] = useState(existing?.city ?? initialCity ?? '');
   const [rating, setRating] = useState(existing?.rating ?? 8);
   const [price, setPrice] = useState<number | null>(existing?.price_level ?? null);
   const [notes, setNotes] = useState(existing?.notes ?? '');

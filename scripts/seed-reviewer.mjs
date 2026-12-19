@@ -72,7 +72,7 @@ async function insert(table, rows) {
   return data;
 }
 
-async function addPhoto(userId, cc, seed, date, caption) {
+async function addPhoto(userId, cc, city, seed, date, caption) {
   try {
     const res = await fetch(`https://picsum.photos/seed/${seed}/900/1200.jpg`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -81,7 +81,7 @@ async function addPhoto(userId, cc, seed, date, caption) {
     const { error } = await sb.storage.from('photos').upload(path, body, { contentType: 'image/jpeg', upsert: true });
     if (error) throw error;
     await insert('photos', [
-      { user_id: userId, country_code: cc, storage_path: path, caption, taken_at: `${date}T12:00:00Z`, width: 900, height: 1200 },
+      { user_id: userId, country_code: cc, city, storage_path: path, caption, taken_at: `${date}T12:00:00Z`, width: 900, height: 1200 },
     ]);
   } catch (e) {
     console.warn(`  skipped photo ${seed}: ${e.message}`);
@@ -128,6 +128,7 @@ await insert('visits', [
   v(me, 'ES', 'Barcelona', y('06-10')),
   v(me, 'PT', 'Lisbon', y('06-15')),
   v(me, 'JP', 'Tokyo', y('10-04')),
+  v(me, 'JP', 'Kyoto', y('10-08')),
   v(me, 'FR', 'Paris', `${year - 1}-07-20`),
   v(me, 'MX', 'Mexico City', `${year - 1}-03-12`),
   v(ana, 'JP', 'Kyoto', y('04-02')),
@@ -167,10 +168,11 @@ await insert('plan_items', [
 ]);
 
 console.log('Uploading photos…');
-await addPhoto(me, 'IT', 'rome-colosseum', y('06-04'), 'Colosseum golden hour');
-await addPhoto(me, 'ES', 'barcelona-sagrada', y('06-11'), 'Sagrada Família');
-await addPhoto(me, 'JP', 'tokyo-shibuya', y('10-05'), 'Shibuya crossing');
-await addPhoto(ana, 'JP', 'kyoto-bamboo', y('04-03'), 'Bamboo forest');
-await addPhoto(ana, 'IT', 'florence-duomo', y('08-02'), 'Duomo views');
+await addPhoto(me, 'IT', 'Rome', 'rome-colosseum', y('06-04'), 'Colosseum golden hour');
+await addPhoto(me, 'ES', 'Barcelona', 'barcelona-sagrada', y('06-11'), 'Sagrada Família');
+await addPhoto(me, 'JP', 'Tokyo', 'tokyo-shibuya', y('10-05'), 'Shibuya crossing');
+await addPhoto(me, 'JP', 'Kyoto', 'kyoto-inari', y('10-09'), 'Fushimi Inari');
+await addPhoto(ana, 'JP', 'Kyoto', 'kyoto-bamboo', y('04-03'), 'Bamboo forest');
+await addPhoto(ana, 'IT', 'Florence', 'florence-duomo', y('08-02'), 'Duomo views');
 
 console.log(`Done. Sign in as ${email} — friend "ana.demo" is already connected.`);

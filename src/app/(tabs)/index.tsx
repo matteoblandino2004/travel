@@ -1,12 +1,15 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Globe, type GlobeArc } from '@/components/Globe';
 import { Button, C, Card, Chip, Row, Screen, Stat, T } from '@/components/ui';
+import { collectCities, type CityEntry } from '@/lib/cities';
 import { country } from '@/lib/countries';
 import { EARTH_CIRCUMFERENCE_KM } from '@/lib/geo';
-import { useList, useMine } from '@/lib/queries';
+import { useList, useMine, usePhotoUrls } from '@/lib/queries';
 import { useRepo } from '@/lib/session';
 
 const UN_COUNTRIES = 195;
@@ -18,6 +21,7 @@ export default function GlobeScreen() {
   const allVisits = useList('visits');
   const journeys = useMine('journeys');
   const plans = useMine('plans');
+  const myPhotos = useMine('photos');
   const [layer, setLayer] = useState<'mine' | 'friends'>('mine');
   const [showRoutes, setShowRoutes] = useState(true);
 
@@ -37,6 +41,9 @@ export default function GlobeScreen() {
       })),
     [journeys.data],
   );
+
+  const cities = useMemo(() => collectCities(visits.data ?? [], myPhotos.data ?? []), [visits.data, myPhotos.data]);
+  const covers = usePhotoUrls(cities.flatMap((c) => (c.photos[0] ? [c.photos[0].storage_path] : [])));
 
   const continents = new Set([...visited].map((c) => country(c).continent).filter(Boolean)).size;
   const km = (journeys.data ?? []).reduce((s, j) => s + j.distance_km, 0);
@@ -126,6 +133,33 @@ export default function GlobeScreen() {
           </View>
         ) : null}
 
+        <View style={{ gap: 10 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T v="h2">Your cities</T>
+            <Pressable onPress={() => router.push('/add-city')} hitSlop={10} accessibilityRole="button">
+              <Text style={{ color: C.visited, fontWeight: '600', fontSize: 15 }}>＋ Add</Text>
+            </Pressable>
+          </Row>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+            {cities.map((c) => (
+              <CityCard key={c.key} city={c} cover={c.photos[0] ? covers[c.photos[0].storage_path] : undefined} />
+            ))}
+            <Pressable
+              onPress={() => router.push('/add-city')}
+              accessibilityRole="button"
+              accessibilityLabel="Add a city"
+              style={({ pressed }) => [styles.cityCard, styles.addCard, { opacity: pressed ? 0.7 : 1 }]}>
+              <Text style={{ color: C.visited, fontSize: 30, fontWeight: '300' }}>＋</Text>
+              <Text style={{ color: C.text, fontWeight: '700', textAlign: 'center' }}>Add a city</Text>
+              {!cities.length ? (
+                <T v="small" style={{ textAlign: 'center' }}>
+                  Keep each city’s photos together
+                </T>
+              ) : null}
+            </Pressable>
+          </ScrollView>
+        </View>
+
         <Button title="Add countries you’ve visited" icon="＋" onPress={() => router.push('/add-visit')} />
         <T v="small" style={{ textAlign: 'center' }}>
           Tap any country on the globe to see photos and rankings.
@@ -134,6 +168,59 @@ export default function GlobeScreen() {
     </Screen>
   );
 }
+
+function CityCard({ city, cover }: { city: CityEntry; cover?: string }) {
+  const c = country(city.code);
+  const n = city.photos.length;
+  const count = n ? `${n} ${n === 1 ? 'photo' : 'photos'}` : 'No photos yet';
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/city/[code]/[name]', params: { code: city.code, name: city.name } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${city.name}, ${c.name}, ${count}`}
+      style={({ pressed }) => [styles.cityCard, { opacity: pressed ? 0.8 : 1 }]}>
+      {cover ? (
+        <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+      ) : (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: 36 }}>
+          <Text style={{ fontSize: 44 }}>{c.flag}</Text>
+        </View>
+      )}
+      <LinearGradient colors={['transparent', 'rgba(0,0,0,0.78)']} style={styles.cityLabel}>
+        <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }} numberOfLines={1}>
+          {city.name}
+        </Text>
+        <Text style={{ color: 'rgba(255,255,255,0.82)', fontSize: 12 }} numberOfLines={1}>
+          {c.flag} {c.name}
+        </Text>
+        <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: 11, marginTop: 1 }} numberOfLines={1}>
+          {count}
+        </Text>
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  cityCard: {
+    width: 132,
+    height: 172,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: C.surface,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
+  addCard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    padding: 12,
+    borderStyle: 'dashed',
+    backgroundColor: 'transparent',
+  },
+  cityLabel: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingBottom: 10, paddingTop: 28 },
+});
 
 function Legend({ color, label }: { color: string; label: string }) {
   return (

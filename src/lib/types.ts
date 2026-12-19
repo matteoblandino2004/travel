@@ -86,6 +86,7 @@ export interface Photo {
   id: ID;
   user_id: ID;
   country_code: string;
+  city: string | null; // the city it was taken in, if the user picked one
   storage_path: string;
   caption: string | null;
   taken_at: string | null;

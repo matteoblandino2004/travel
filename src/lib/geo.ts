@@ -58,14 +58,16 @@ export function searchCities(query: string, limit = 20): Place[] {
   if (q.length < 2) return [];
   const starts = CITIES.filter((c) => c.key.startsWith(q));
   const contains = CITIES.filter((c) => !c.key.startsWith(q) && c.key.includes(q));
-  return [...starts, ...contains].slice(0, limit).map((c) => ({
-    code: null,
-    name: c.name,
-    city: c.name,
-    country: c.cc,
-    lat: c.lat,
-    lon: c.lon,
-  }));
+  return [...starts, ...contains].slice(0, limit).map(cityPlace);
+}
+
+/** The biggest cities in a country, largest first. */
+export function citiesIn(cc: string, limit = 12): Place[] {
+  return CITIES.filter((c) => c.cc === cc).slice(0, limit).map(cityPlace);
+}
+
+function cityPlace(c: (typeof CITIES)[number]): Place {
+  return { code: null, name: c.name, city: c.name, country: c.cc, lat: c.lat, lon: c.lon };
 }
 
 const EARTH_RADIUS_KM = 6371;

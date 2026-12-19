@@ -13,7 +13,7 @@ function exifDate(exif: Record<string, unknown> | null | undefined): string | nu
 }
 
 /** Lets the user pick photos, shrinks them, uploads them and returns rows ready to insert. */
-export async function pickAndUploadPhotos(repo: Repo, countryCode: string): Promise<NewRow<'photos'>[]> {
+export async function pickAndUploadPhotos(repo: Repo, countryCode: string, city: string | null = null): Promise<NewRow<'photos'>[]> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsMultipleSelection: true,
@@ -44,6 +44,7 @@ export async function pickAndUploadPhotos(repo: Repo, countryCode: string): Prom
     const storage_path = await repo.uploadPhoto(uri, mime);
     rows.push({
       country_code: countryCode,
+      city,
       storage_path,
       caption: null,
       taken_at: exifDate(asset.exif) ?? null,
