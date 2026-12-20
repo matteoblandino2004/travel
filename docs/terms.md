@@ -1,14 +1,12 @@
 # Terms of Use
 
-_Last updated: [DATE]_
+_Last updated: December 20, 2026_
 
-> Template. Replace every [BRACKETED] value and have it reviewed if you can. It is not legal advice.
-
-By creating an account in [APP NAME] you agree to these terms.
+By creating an account in Wayfarer: Travel Globe you agree to these terms.
 
 ## Your account
 
-You're responsible for what happens under your account. Keep your password safe. You must be at least 13 [or the minimum age in your country] to use the app.
+You're responsible for what happens under your account. Keep your password safe. You must be at least 13 to use the app.
 
 ## Your content
 
@@ -39,4 +37,4 @@ The app is provided "as is", without warranties. To the extent the law allows, w
 
 ## Contact
 
-[CONTACT EMAIL]
+blandino.llc@gmail.com

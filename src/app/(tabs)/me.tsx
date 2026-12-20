@@ -7,10 +7,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Avatar, Button, C, Card, confirm, Field, Row, Screen, T } from '@/components/ui';
 import { useFriends, useInvalidate, useList, useMe } from '@/lib/queries';
 import { useRepo, useSession } from '@/lib/session';
+import { PRIVACY_URL, TERMS_URL } from '@/lib/links';
 import { supabase } from '@/lib/supabase';
-
-const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://example.com/privacy';
-const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://example.com/terms';
 
 export default function MeScreen() {
   const repo = useRepo();

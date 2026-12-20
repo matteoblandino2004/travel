@@ -1,10 +1,8 @@
 # Privacy Policy
 
-_Last updated: [DATE]_
+_Last updated: December 20, 2026_
 
-> Template. Replace every [BRACKETED] value, check it matches how you actually run the app, and have it reviewed if you can. It is not legal advice.
-
-[APP NAME] ("we", "the app") is operated by [YOUR NAME OR COMPANY], [CONTACT EMAIL].
+Wayfarer: Travel Globe ("Wayfarer", "we", "the app") is run by its developer, who you can reach at blandino.llc@gmail.com.
 
 ## What we collect
 
@@ -26,15 +24,15 @@ We don't use advertising, analytics or tracking SDKs, and we don't sell your dat
 
 - **Supabase** stores the account and app data and the photos ([supabase.com/privacy](https://supabase.com/privacy)).
 - **Anthropic** (Claude) generates recommendations when you ask for them. We send your taste profile, the names of things you rated highly, the destination and items already on your list. We don't send your email, username or photos. ([anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy))
-- **[Flight data provider, if enabled]** receives a flight number and date when you look up a flight.
+- **A flight-data provider** receives only the flight number and date when you look up a flight.
 
 ## Keeping and deleting your data
 
-We keep your data while you have an account. You can delete any item at any time, and you can delete your whole account in the app under **Me → Delete my account**. That permanently removes your profile, trips, ratings, plans, friend connections and photos. To ask for a copy of your data or for help, email [CONTACT EMAIL].
+We keep your data while you have an account. You can delete any item at any time, and you can delete your whole account in the app under **Me → Delete my account**. That permanently removes your profile, trips, ratings, plans, friend connections and photos. To ask for a copy of your data or for help, email blandino.llc@gmail.com.
 
 ## Children
 
-The app is not intended for children under 13 [or the minimum age in your country], and we don't knowingly collect their data.
+The app is not intended for children under 13, and we don't knowingly collect their data.
 
 ## Changes
 
@@ -42,4 +40,4 @@ If we change this policy we'll update the date above and, for significant change
 
 ## Contact
 
-[CONTACT EMAIL]
+blandino.llc@gmail.com

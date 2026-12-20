@@ -9,14 +9,14 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#070B18",
     "ios": {
-      "bundleIdentifier": "com.example.wayfarer",
+      "bundleIdentifier": "com.matteoblandino.wayfarer",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.example.wayfarer",
+      "package": "com.matteoblandino.wayfarer",
       "adaptiveIcon": {
         "backgroundColor": "#070B18",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

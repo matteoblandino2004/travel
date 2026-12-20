@@ -4,10 +4,8 @@ import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, C, confirm, Field, T } from '@/components/ui';
+import { PRIVACY_URL, TERMS_URL } from '@/lib/links';
 import { supabase } from '@/lib/supabase';
-
-const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://example.com/terms';
-const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://example.com/privacy';
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
