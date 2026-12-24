@@ -64,7 +64,7 @@ Optional secrets:
 | Secret | What it does |
 |---|---|
 | `RECS_DAILY_LIMIT` | Maximum AI recommendation requests per user per 24 hours. Default 20. |
-| `AERODATABOX_KEY` | A RapidAPI key for AeroDataBox. Fills in airline and route from a flight number. Without it, users type the route themselves. |
+| `AERODATABOX_KEY` | Optional. A RapidAPI key for AeroDataBox, which adds that day's departure and arrival times to a flight lookup. Without it, lookups still fill in the airline and route from adsbdb.com's free route database. |
 
 ### 3. Point the app at the backend
 

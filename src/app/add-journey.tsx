@@ -37,7 +37,7 @@ export default function AddJourneyScreen() {
     try {
       const info = await repo.lookupFlight(number.replace(/\s+/g, '').toUpperCase(), date);
       if (!info) {
-        confirm('Flight not found', 'Pick the airports below instead. (Automatic lookup needs the flight-lookup function to be set up.)');
+        confirm('Flight not found', 'Check the flight number, or pick the airports below.');
         return;
       }
       setFrom(airportByCode(info.from_code));
