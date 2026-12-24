@@ -10,8 +10,23 @@ export function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 }
 
+/**
+ * The project's secret key. Uses the secret key named "server" when there is one, so the "default" key can be
+ * deleted and replaced without breaking these functions.
+ */
+function secretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
+    const key = keys.server ?? Object.values(keys)[0];
+    if (key) return key;
+  } catch {
+    // Fall back to the built-in variable below.
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+}
+
 export const admin = () =>
-  createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  createClient(Deno.env.get('SUPABASE_URL')!, secretKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
